@@ -14,6 +14,11 @@ type MarkAsPaidResponse = {
 
 export class ShopifyService {
   async markOrderAsPaid(orderId: string) {
+    if (config.mockMode) {
+      console.log(`[MOCK] markOrderAsPaid called for ${orderId}`);
+      return;
+    }
+
     const query = `
       mutation MarkOrderAsPaid($input: OrderMarkAsPaidInput!) {
         orderMarkAsPaid(input: $input) {

@@ -23,6 +23,15 @@ type XenditWebhookPayload = {
 
 export class XenditProvider implements PaymentProvider {
   async createPayment(input: CreatePaymentInput): Promise<CreatePaymentResult> {
+    if (config.mockMode) {
+      return {
+        referenceId: `mock-xendit-${input.orderNumber}`,
+        externalId: input.orderNumber,
+        paymentUrl: `${config.appBaseUrl}/mock-payment/xendit/${encodeURIComponent(input.orderNumber)}`,
+        rawResponse: { mock: true }
+      };
+    }
+
     const secretKey = config.providers.xendit.secretKey;
     if (!secretKey) {
       throw new Error("XENDIT_SECRET_KEY is not configured");
@@ -59,6 +68,10 @@ export class XenditProvider implements PaymentProvider {
     headers: Record<string, string | string[] | undefined>,
     _rawBody: string
   ): Promise<WebhookVerificationResult> {
+    if (config.mockMode) {
+      return { isValid: true };
+    }
+
     const expectedToken = config.providers.xendit.webhookToken;
     if (!expectedToken) {
       return { isValid: false, reason: "XENDIT_WEBHOOK_TOKEN is not configured" };

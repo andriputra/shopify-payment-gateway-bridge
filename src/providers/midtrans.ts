@@ -24,6 +24,15 @@ type MidtransWebhookPayload = {
 
 export class MidtransProvider implements PaymentProvider {
   async createPayment(input: CreatePaymentInput): Promise<CreatePaymentResult> {
+    if (config.mockMode) {
+      return {
+        referenceId: `mock-midtrans-${input.orderNumber}`,
+        externalId: input.orderNumber,
+        paymentUrl: `${config.appBaseUrl}/mock-payment/midtrans/${encodeURIComponent(input.orderNumber)}`,
+        rawResponse: { mock: true }
+      };
+    }
+
     const serverKey = config.providers.midtrans.secretKey;
     if (!serverKey) {
       throw new Error("MIDTRANS_SERVER_KEY is not configured");
@@ -68,6 +77,10 @@ export class MidtransProvider implements PaymentProvider {
     _headers: Record<string, string | string[] | undefined>,
     rawBody: string
   ): Promise<WebhookVerificationResult> {
+    if (config.mockMode) {
+      return { isValid: true };
+    }
+
     const serverKey = config.providers.midtrans.secretKey;
     if (!serverKey) {
       return { isValid: false, reason: "MIDTRANS_SERVER_KEY is not configured" };

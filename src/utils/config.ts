@@ -13,12 +13,17 @@ function requireEnv(name: string): string {
   return value;
 }
 
+const isMockMode = String(process.env.MOCK_MODE ?? "false") === "true";
+
 export const config = {
+  mockMode: isMockMode,
   port: Number(process.env.APP_PORT ?? 3000),
   appBaseUrl: process.env.APP_BASE_URL ?? "http://localhost:3000",
   shopify: {
-    storeDomain: requireEnv("SHOPIFY_STORE_DOMAIN"),
-    adminAccessToken: requireEnv("SHOPIFY_ADMIN_ACCESS_TOKEN")
+    storeDomain: isMockMode ? process.env.SHOPIFY_STORE_DOMAIN ?? "dummy.myshopify.com" : requireEnv("SHOPIFY_STORE_DOMAIN"),
+    adminAccessToken: isMockMode
+      ? process.env.SHOPIFY_ADMIN_ACCESS_TOKEN ?? "dummy-access-token"
+      : requireEnv("SHOPIFY_ADMIN_ACCESS_TOKEN")
   },
   providers: {
     xendit: {
